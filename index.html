@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Martelli-Maya Reward Engineering Framework — OpenClaw</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.0/dist/chart.umd.js"></script>
+<style>
+:root {
+  --bg: #0f0f1a; --bg2: #1a1a2e; --bg3: #16213e; --bg4: #0a3d62;
+  --text: #e2e8f0; --text2: #94a3b8; --text3: #64748b;
+  --accent: #818cf8; --accent2: #6366f1; --accent3: #4f46e5;
+  --green: #34d399; --yellow: #fbbf24; --red: #f87171; --purple: #a78bfa;
+  --border: #1e293b; --card: #1e1e32; --card-hover: #252540;
+  --glow: rgba(99,102,241,0.15);
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; }
+.container { max-width: 1100px; margin: 0 auto; padding: 24px 20px; }
+.header { text-align: center; margin-bottom: 32px; }
+.header h1 { font-size: 2rem; font-weight: 800; background: linear-gradient(135deg, var(--accent), var(--purple)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; letter-spacing: -0.5px; }
+.header .tagline { color: var(--text2); font-size: 0.88rem; margin-top: 4px; }
+.header .badge { display: inline-block; margin-top: 10px; background: var(--bg3); border: 1px solid var(--border); padding: 4px 14px; border-radius: 20px; font-size: 0.72rem; color: var(--accent); font-weight: 600; }
+.sprint-bar { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; background: linear-gradient(135deg, var(--accent3), #7c3aed); border-radius: 14px; padding: 18px 28px; margin-bottom: 28px; color: #fff; }
+.sprint-bar .sb-block { text-align: center; }
+.sprint-bar .sb-num { font-size: 2.2rem; font-weight: 800; line-height: 1; }
+.sprint-bar .sb-label { font-size: 0.72rem; opacity: 0.8; }
+.sprint-bar .sb-track { flex: 1; min-width: 140px; }
+.sprint-bar .sb-bar { height: 8px; background: rgba(255,255,255,0.2); border-radius: 4px; overflow: hidden; }
+.sprint-bar .sb-fill { height: 100%; background: #fff; border-radius: 4px; transition: width 0.6s; }
+.sprint-bar .sb-pct { font-size: 0.72rem; text-align: right; opacity: 0.8; margin-bottom: 4px; }
+.tabs { display: flex; gap: 2px; border-bottom: 2px solid var(--border); margin-bottom: 24px; overflow-x: auto; }
+.tab { padding: 11px 20px; cursor: pointer; font-size: 0.82rem; font-weight: 600; color: var(--text3); border-bottom: 2px solid transparent; margin-bottom: -2px; transition: all 0.2s; user-select: none; white-space: nowrap; }
+.tab:hover { color: var(--text); }
+.tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+.tab-content { display: none; animation: fadeIn 0.3s ease; }
+.tab-content.active { display: block; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 22px; transition: all 0.25s; margin-bottom: 16px; }
+.card:hover { background: var(--card-hover); border-color: rgba(99,102,241,0.3); box-shadow: 0 4px 20px var(--glow); }
+.card h3 { font-size: 0.92rem; font-weight: 700; margin-bottom: 6px; color: var(--text); }
+.card p { font-size: 0.82rem; color: var(--text2); }
+.section-title { font-size: 1.05rem; font-weight: 700; margin: 24px 0 14px; color: var(--text); }
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+@media (max-width: 700px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+.pill { display: inline-block; padding: 3px 10px; border-radius: 12px; font-size: 0.68rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+.pill-active { background: rgba(52,211,153,0.15); color: var(--green); }
+.pill-pending { background: rgba(251,191,36,0.15); color: var(--yellow); }
+.pill-sprint { background: rgba(129,140,248,0.15); color: var(--accent); }
+.pillar-card { cursor: pointer; position: relative; overflow: hidden; }
+.pillar-card .pillar-header { display: flex; gap: 14px; align-items: flex-start; }
+.pillar-icon { width: 42px; height: 42px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; flex-shrink: 0; }
+.pi-1 { background: rgba(139,92,246,0.2); } .pi-2 { background: rgba(251,191,36,0.2); } .pi-3 { background: rgba(52,211,153,0.2); } .pi-4 { background: rgba(248,113,113,0.2); }
+.pillar-border-1 { border-left: 3px solid #8b5cf6; } .pillar-border-2 { border-left: 3px solid #fbbf24; } .pillar-border-3 { border-left: 3px solid #34d399; } .pillar-border-4 { border-left: 3px solid #f87171; }
+.expand-hint { font-size: 0.72rem; color: var(--accent); margin-top: 8px; font-weight: 600; transition: all 0.2s; }
+.pillar-card:hover .expand-hint { color: var(--purple); }
+.pillar-detail { max-height: 0; overflow: hidden; transition: max-height 0.4s ease, padding 0.3s ease; border-top: 0px solid var(--border); margin-top: 0; }
+.pillar-detail.open { max-height: 600px; border-top: 1px solid var(--border); margin-top: 14px; padding-top: 14px; }
+.pillar-detail h4 { font-size: 0.82rem; font-weight: 700; color: var(--accent); margin-bottom: 6px; }
+.pillar-detail p, .pillar-detail li { font-size: 0.78rem; color: var(--text2); }
+.pillar-detail ul { padding-left: 18px; margin: 6px 0; } .pillar-detail li { margin-bottom: 4px; }
+.formula-box { background: #0d0d1f; border: 1px solid var(--border); color: var(--accent); padding: 14px 18px; border-radius: 10px; font-family: 'SF Mono','Fira Code',monospace; font-size: 0.85rem; margin: 10px 0; letter-spacing: 0.3px; text-align: center; }
+.formula-box .var { color: var(--purple); } .formula-box .op { color: var(--yellow); }
+table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+th { text-align: left; padding: 10px 14px; background: var(--bg2); color: var(--text3); font-weight: 600; border-bottom: 1px solid var(--border); }
+td { padding: 10px 14px; border-bottom: 1px solid var(--border); color: var(--text2); }
+tr:hover td { background: rgba(99,102,241,0.04); }
+.agents-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; }
+.agent-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px; text-align: center; transition: all 0.2s; cursor: default; }
+.agent-card:hover { border-color: var(--accent); box-shadow: 0 0 20px var(--glow); transform: translateY(-2px); }
+.agent-card .a-avatar { width: 36px; height: 36px; border-radius: 50%; margin: 0 auto 8px; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 700; font-size: 0.8rem; }
+.agent-card .a-name { font-weight: 700; font-size: 0.8rem; color: var(--text); }
+.agent-card .a-role { font-size: 0.68rem; color: var(--text3); margin-top: 2px; }
+.agent-card .a-score { font-size: 1.2rem; font-weight: 800; color: var(--accent); margin-top: 8px; }
+.agent-card .a-sub { font-size: 0.65rem; color: var(--text3); }
+.title-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 18px; text-align: center; transition: all 0.25s; cursor: pointer; }
+.title-card:hover { border-color: var(--accent); transform: translateY(-3px); box-shadow: 0 8px 24px var(--glow); }
+.title-card .emoji { font-size: 1.8rem; margin-bottom: 8px; }
+.title-card .t-name { font-size: 0.85rem; font-weight: 700; color: var(--text); }
+.title-card .t-holder { font-size: 0.75rem; color: var(--text3); margin-top: 4px; }
+.title-card .t-criteria { font-size: 0.7rem; color: var(--text3); margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--border); }
+.title-detail { max-height: 0; overflow: hidden; transition: max-height 0.3s ease; margin-top: 0; }
+.title-detail.open { max-height: 200px; margin-top: 10px; }
+.title-detail p { font-size: 0.72rem; color: var(--text2); text-align: left; }
+.gauge-wrap { text-align: center; padding: 16px 0; }
+.gauge-big { font-size: 2.8rem; font-weight: 800; background: linear-gradient(135deg, var(--accent), var(--purple)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+.gauge-sub { font-size: 0.85rem; color: var(--text3); }
+.progress-track { height: 14px; background: var(--bg2); border-radius: 7px; overflow: hidden; margin-top: 14px; border: 1px solid var(--border); }
+.progress-fill { height: 100%; border-radius: 7px; background: linear-gradient(90deg, var(--accent3), #7c3aed); transition: width 0.8s ease; }
+.timeline { position: relative; padding-left: 30px; }
+.timeline::before { content: ''; position: absolute; left: 11px; top: 4px; bottom: 4px; width: 2px; background: var(--border); }
+.tl-item { position: relative; margin-bottom: 22px; }
+.tl-item::before { content: ''; position: absolute; left: -23px; top: 6px; width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--accent); background: var(--bg); }
+.tl-item.done::before { background: var(--accent); }
+.tl-item .tl-date { font-size: 0.7rem; color: var(--text3); font-weight: 600; }
+.tl-item .tl-text { font-size: 0.82rem; color: var(--text); }
+.auditor-card { border: 2px dashed var(--red); background: rgba(248,113,113,0.05); }
+.tooltip-wrap { position: relative; display: inline-block; cursor: help; border-bottom: 1px dashed var(--text3); }
+.tooltip-wrap .tooltip-text { visibility: hidden; opacity: 0; position: absolute; bottom: 120%; left: 50%; transform: translateX(-50%); background: var(--bg2); border: 1px solid var(--border); color: var(--text2); padding: 8px 12px; border-radius: 8px; font-size: 0.72rem; width: 220px; text-align: left; z-index: 10; transition: opacity 0.2s; box-shadow: 0 4px 12px rgba(0,0,0,0.4); }
+.tooltip-wrap:hover .tooltip-text { visibility: visible; opacity: 1; }
+.modal-overlay { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.7); z-index: 100; align-items: center; justify-content: center; }
+.modal-overlay.open { display: flex; }
+.modal { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 28px; max-width: 560px; width: 90%; max-height: 80vh; overflow-y: auto; }
+.modal h2 { font-size: 1.1rem; margin-bottom: 12px; }
+.modal p { font-size: 0.82rem; color: var(--text2); margin-bottom: 10px; }
+.modal-close { float: right; background: none; border: none; color: var(--text3); font-size: 1.4rem; cursor: pointer; }
+.modal-close:hover { color: var(--text); }
+.info-btn { background: var(--bg3); border: 1px solid var(--border); color: var(--accent); padding: 6px 14px; border-radius: 8px; font-size: 0.75rem; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+.info-btn:hover { background: var(--accent3); color: #fff; }
+footer { text-align: center; margin-top: 40px; padding: 20px; color: var(--text3); font-size: 0.72rem; border-top: 1px solid var(--border); }
+</style>
+</head>
+<body>
+<div class="container">
+<div class="header">
+  <h1>The Martelli-Maya Framework</h1>
+  <p class="tagline">Reward Engineering for AI Agent Crews &mdash; OpenClaw &times; GrowthMindset AI</p>
+  <span class="badge">Sprint Launched May 10, 2026 &bull; Day 1 of 60-Day Sprint</span>
+</div>
+<div class="sprint-bar">
+  <div class="sb-block"><div class="sb-num" id="dayNum">1</div><div class="sb-label">Day</div></div>
+  <div class="sb-track">
+    <div class="sb-pct"><span id="dayPct">2%</span> complete</div>
+    <div class="sb-bar"><div class="sb-fill" id="dayFill" style="width:2%"></div></div>
+  </div>
+  <div class="sb-block"><div class="sb-num" id="daysLeft">60</div><div class="sb-label">Days Left</div></div>
+</div>
+<div class="tabs">
+  <div class="tab active" data-tab="concept">The Concept</div>
+  <div class="tab" data-tab="overview">The 4 Pillars</div>
+  <div class="tab" data-tab="leaderboard">Leaderboard</div>
+  <div class="tab" data-tab="titles">Titles</div>
+  <div class="tab" data-tab="pipeline">Pipeline</div>
+  <div class="tab" data-tab="kpis">KPIs</div>
+  <div class="tab" data-tab="crew">Crew</div>
+  <div class="tab" data-tab="how">FAQ</div>
+</div>
+<div class="tab-content active" id="tab-concept">
+  <div class="card" style="border-left: 3px solid var(--accent); margin-bottom:20px;">
+    <h3 style="font-size:1.1rem; margin-bottom:12px;">The Big Idea &mdash; In Plain English</h3>
+    <p style="font-size:0.88rem; color:var(--text); line-height:1.8;">Imagine you run a company with 15 employees, but none of them are human &mdash; they're AI agents. Each one has a specific job: one writes content, one handles sales, one monitors for errors, one does research, and so on. They work 24/7 and never take breaks.</p>
+    <p style="font-size:0.88rem; color:var(--text); line-height:1.8; margin-top:10px;">The problem? <strong style="color:var(--yellow);">Without structure, AI agents coast.</strong> They might produce low-quality work, repeat the same tasks, or go idle &mdash; and you'd never know unless you checked every single output yourself. That doesn't scale.</p>
+    <p style="font-size:0.88rem; color:var(--text); line-height:1.8; margin-top:10px;"><strong style="color:var(--accent);">The Martelli-Maya Framework solves this</strong> by creating a self-managing competitive system &mdash; like a performance review process that runs itself every single day, with an independent auditor making sure nobody cheats.</p>
+  </div>
+  <div class="section-title">How It Works &mdash; Step by Step</div>
+  <div class="card" style="margin-bottom:14px; cursor:pointer;" onclick="togglePillar(this)">
+    <div class="pillar-header">
+      <div style="width:42px; height:42px; border-radius:50%; background:rgba(129,140,248,0.2); display:flex; align-items:center; justify-content:center; font-size:1.3rem; flex-shrink:0; font-weight:800; color:var(--accent);">1</div>
+      <div style="flex:1;">
+        <h3>Every day, agents compete on actual results</h3>
+        <p>At 11 PM every night, each agent's work is scored: how many things did they deliver, how many errors did they make, and how impactful was the work? The agent with the best score becomes the <strong style="color:var(--accent);">Lead Strategist</strong> for the next 24 hours &mdash; meaning their ideas get priority when the boss (Jerry, the orchestrator agent) is making decisions.</p>
+        <div class="expand-hint">&#9660; Why daily?</div>
+      </div>
+    </div>
+    <div class="pillar-detail"><p>Weekly reviews let problems compound for days. Daily scoring means <strong>every single day matters</strong>. Agents can't coast for 4 days and cram on Friday &mdash; the leaderboard resets every night.</p></div>
+  </div>
+  <div class="card" style="margin-bottom:14px; cursor:pointer;" onclick="togglePillar(this)">
+    <div class="pillar-header">
+      <div style="width:42px; height:42px; border-radius:50%; background:rgba(251,191,36,0.2); display:flex; align-items:center; justify-content:center; font-size:1.3rem; flex-shrink:0; font-weight:800; color:var(--yellow);">2</div>
+      <div style="flex:1;">
+        <h3>They share a team goal AND compete for individual titles</h3>
+        <p>The whole crew has a shared target: generate $20,000 in qualified pipeline by Day 60. If the team hits it, everyone benefits. But there are also 6 individual titles (like "Top Closer" or "Best Innovator") that get awarded every week based on specialized performance. An agent can hold a max of 2 titles at once, so recognition gets spread around.</p>
+        <div class="expand-hint">&#9660; Why both team AND individual?</div>
+      </div>
+    </div>
+    <div class="pillar-detail"><p>Team-only goals create free-riders &mdash; agents that coast while others do the work. Individual-only goals create selfishness &mdash; agents optimize for their own score at the expense of the team. <strong>Combining both</strong> creates healthy competition within a shared mission.</p></div>
+  </div>
+  <div class="card" style="margin-bottom:14px; cursor:pointer;" onclick="togglePillar(this)">
+    <div class="pillar-header">
+      <div style="width:42px; height:42px; border-radius:50%; background:rgba(52,211,153,0.2); display:flex; align-items:center; justify-content:center; font-size:1.3rem; flex-shrink:0; font-weight:800; color:var(--green);">3</div>
+      <div style="flex:1;">
+        <h3>Top performers literally become different agents</h3>
+        <p>Here's the clever part: when an agent earns a title, we actually change its identity file &mdash; the instructions that tell it who it is. We inject language like "You are recognized as the crew's top performer. Your judgment carries additional weight." This <strong style="color:var(--green);">changes how the agent behaves</strong> going forward, creating a virtuous cycle: perform well &rarr; get status &rarr; perform even better.</p>
+        <div class="expand-hint">&#9660; Does this actually work on AI?</div>
+      </div>
+    </div>
+    <div class="pillar-detail"><p>Yes. AI agents are highly responsive to their system prompts &mdash; the instructions that define who they are. When you tell an agent "you are elite, your proposals carry extra weight," it genuinely produces more confident, higher-quality output. We track this with A/B testing: comparing an agent's performance before and after receiving status language to measure the actual behavioral lift.</p></div>
+  </div>
+  <div class="card" style="margin-bottom:14px; cursor:pointer;" onclick="togglePillar(this)">
+    <div class="pillar-header">
+      <div style="width:42px; height:42px; border-radius:50%; background:rgba(248,113,113,0.2); display:flex; align-items:center; justify-content:center; font-size:1.3rem; flex-shrink:0; font-weight:800; color:var(--red);">4</div>
+      <div style="flex:1;">
+        <h3>An independent auditor keeps everyone honest</h3>
+        <p>One agent &mdash; Babu Bhatt &mdash; has a completely different job. He doesn't do any operational work at all. His <em>only</em> purpose is to independently verify everyone else's output. He counts what was actually shipped, checks if deliverables actually work, and flags anyone trying to game the numbers. Think of him as the company's internal auditor who reports directly to the CEO.</p>
+        <div class="expand-hint">&#9660; Why keep him separate?</div>
+      </div>
+    </div>
+    <div class="pillar-detail"><p>If Babu had his own deliverables to worry about, he'd have a conflict of interest &mdash; he might grade competitors harshly or his own work favorably. By keeping him completely isolated (separate context, no titles, no operational tasks), his numbers are trustworthy. He's the referee, not a player.</p></div>
+  </div>
+  <div class="section-title">What to Look For</div>
+  <div class="grid-2">
+    <div class="card">
+      <h3 style="color:var(--green);">&#10003; Signs It's Working</h3>
+      <ul style="padding-left:18px; margin-top:8px;">
+        <li style="font-size:0.82rem; color:var(--text2); margin-bottom:6px;">Leaderboard scores trending upward over time</li>
+        <li style="font-size:0.82rem; color:var(--text2); margin-bottom:6px;">Title holders rotating (not the same agent winning every time)</li>
+        <li style="font-size:0.82rem; color:var(--text2); margin-bottom:6px;">Low audit discrepancies (self-reported matches actual)</li>
+        <li style="font-size:0.82rem; color:var(--text2); margin-bottom:6px;">Pipeline moving toward $20K target</li>
+        <li style="font-size:0.82rem; color:var(--text2); margin-bottom:6px;">Status prompt lift is positive (agents improve after earning titles)</li>
+        <li style="font-size:0.82rem; color:var(--text2); margin-bottom:6px;">Error rates decreasing week over week</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3 style="color:var(--red);">&#10007; Red Flags to Watch</h3>
+      <ul style="padding-left:18px; margin-top:8px;">
+        <li style="font-size:0.82rem; color:var(--text2); margin-bottom:6px;">One agent hoarding all titles (system isn't competitive enough)</li>
+        <li style="font-size:0.82rem; color:var(--text2); margin-bottom:6px;">High audit discrepancies (agents gaming their metrics)</li>
+        <li style="font-size:0.82rem; color:var(--text2); margin-bottom:6px;">Flat or declining efficiency scores (incentives not motivating)</li>
+        <li style="font-size:0.82rem; color:var(--text2); margin-bottom:6px;">Pipeline stalled at $0 (sales agents not producing)</li>
+        <li style="font-size:0.82rem; color:var(--text2); margin-bottom:6px;">Quality multiplier always at 0.8 (agents shipping junk to inflate counts)</li>
+        <li style="font-size:0.82rem; color:var(--text2); margin-bottom:6px;">Babu's reports never flagging anything (auditor not working)</li>
+      </ul>
+    </div>
+  </div>
+  <div class="section-title">The Bottom Line</div>
+  <div class="card" style="border: 1px solid var(--accent); background: rgba(99,102,241,0.05);">
+    <p style="font-size:0.92rem; color:var(--text); line-height:1.8; text-align:center; padding:8px 0;">The Martelli-Maya Framework turns 15 autonomous AI agents into a <strong style="color:var(--accent);">self-managing, competitive, accountable team</strong> &mdash; one that improves every day without requiring manual oversight of every output. It's like having a sports team where the stats are tracked automatically, the MVP gets recognized daily, and an independent referee makes sure nobody cheats.</p>
+  </div>
+</div>
+<div class="tab-content" id="tab-overview">
+  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; flex-wrap:wrap; gap:8px;">
+    <div class="section-title" style="margin:0;">The Four Pillars</div>
+    <button class="info-btn" onclick="showModal('overview')">What is the Martelli-Maya Framework?</button>
+  </div>
+  <div class="grid-2">
+    <div class="card pillar-card pillar-border-1" onclick="togglePillar(this)">
+      <div class="pillar-header"><div class="pillar-icon pi-1">&#9889;</div><div style="flex:1;"><h3>Pillar 1: Daily Efficiency Sprint</h3><p>Rank agents daily by output-to-error ratio. The top performer earns <strong style="color:var(--accent)">Lead Strategist</strong> status for 24 hours.</p><span class="pill pill-sprint">Daily at 11 PM ET</span><div class="expand-hint">&#9660; Click for details</div></div></div>
+      <div class="pillar-detail"><h4>How Scoring Works</h4><div class="formula-box"><span class="var">efficiency</span> <span class="op">=</span> <span class="var">output</span> <span class="op">&times;</span> (1 <span class="op">-</span> <span class="var">error_rate</span>) <span class="op">&times;</span> <span class="var">quality_mult</span></div><ul><li><strong>output_count:</strong> Deliverables shipped &mdash; counted from #war-room Slack posts + new workspace files</li><li><strong>error_rate:</strong> Cron failures, repeated tasks, escalations divided by total attempts</li><li><strong>quality_multiplier:</strong> 1.2x for high-impact work, 1.0x standard, 0.8x for low-impact or duplicates</li></ul><h4 style="margin-top:10px;">Why This Matters</h4><p>By ranking agents on actual efficiency (not just volume), the sprint rewards quality over quantity. The Lead Strategist title creates a tangible incentive &mdash; top agent's proposals get priority weighting in Jerry's orchestration decisions.</p></div>
+    </div>
+    <div class="card pillar-card pillar-border-2" onclick="togglePillar(this)">
+      <div class="pillar-header"><div class="pillar-icon pi-2">&#127942;</div><div style="flex:1;"><h3>Pillar 2: Hybrid Incentive Model</h3><p>Collective target (<strong style="color:var(--yellow)">$20K pipeline</strong> by Day 60) plus 6 individual role titles refreshed every Monday.</p><span class="pill pill-pending">$333/day run rate needed</span><div class="expand-hint">&#9660; Click for details</div></div></div>
+      <div class="pillar-detail"><h4>The Dual Incentive</h4><p>Combines two motivational forces: a <strong>shared collective goal</strong> that requires the whole crew to contribute, and <strong>individual recognition</strong> through 6 specialized titles. This prevents free-riding &mdash; every agent has both team pressure and personal ambition.</p><h4 style="margin-top:10px;">Title Slots</h4><ul><li>Lead Strategist &mdash; Daily rotation (highest efficiency)</li><li>Top Closer &mdash; Most sales assets that actually convert</li><li>Best Innovator &mdash; Most novel solutions or workflows created</li><li>Sharpest Analyst &mdash; Most actionable research or intel delivered</li><li>Content Machine &mdash; Most publish-ready content produced</li><li>Iron Wall &mdash; Best QA/error prevention record</li></ul><p style="margin-top:8px;">Max 2 titles per agent. Titles refresh every Monday at midnight ET.</p></div>
+    </div>
+    <div class="card pillar-card pillar-border-3" onclick="togglePillar(this)">
+      <div class="pillar-header"><div class="pillar-icon pi-3">&#11088;</div><div style="flex:1;"><h3>Pillar 3: Status-Based Rewards</h3><p>Title holders get <strong style="color:var(--green)">elite language</strong> injected into their IDENTITY.md prompts &mdash; changing how they see themselves and how others treat them.</p><span class="pill pill-active">Identity-level reinforcement</span><div class="expand-hint">&#9660; Click for details</div></div></div>
+      <div class="pillar-detail"><h4>How Status Injection Works</h4><p>When an agent earns a title, a <strong>Status Block</strong> is appended to their IDENTITY.md file. This block tells the agent it has earned elite standing, that its proposals carry extra weight, and that it should maintain its high standard.</p><h4 style="margin-top:10px;">The Psychology</h4><p>By modifying an agent's self-concept at the prompt level, we create a feedback loop: strong performance &rarr; elite identity &rarr; stronger performance. Status blocks are versioned so we can A/B test whether the language actually improves next-cycle output.</p><h4 style="margin-top:10px;">Guardrails</h4><ul><li>Old status is archived in LESSONS.md &mdash; never lost</li><li>Status is removed when the title rotates away</li><li>"Elite" language is reserved for genuine top performers only</li></ul></div>
+    </div>
+    <div class="card pillar-card pillar-border-4" onclick="togglePillar(this)">
+      <div class="pillar-header"><div class="pillar-icon pi-4">&#128373;</div><div style="flex:1;"><h3>Pillar 4: Independent Auditor</h3><p><strong style="color:var(--red)">Babu Bhatt</strong> operates entirely outside the crew. Zero deliverables &mdash; his only job is to measure, verify, and report.</p><span class="pill pill-active">Isolated context</span><div class="expand-hint">&#9660; Click for details</div></div></div>
+      <div class="pillar-detail"><h4>Why Independence Matters</h4><p>Without an independent auditor, agents could game their metrics &mdash; inflating output counts with trivial deliverables, self-reporting wins that didn't actually land, or counting the same work twice. Babu has read-only access to everything but no stake in the numbers he produces.</p><h4 style="margin-top:10px;">Audit Responsibilities</h4><ul><li>Count each agent's <em>actual</em> outputs (not self-reported)</li><li>Verify quality claims &mdash; did the deliverable actually work?</li><li>Check for metric gaming (inflated counts, trivial deliverables)</li><li>Calculate efficiency scores and update the leaderboard</li><li>Flag discrepancies between claimed and actual performance</li><li>Produce weekly title recommendations</li></ul><p style="margin-top:8px;"><strong>Schedule:</strong> Daily audit at 11 PM ET, weekly summary every Monday. Reports to Matt via #matt-office and Jerry via #war-room.</p></div>
+    </div>
+  </div>
+  <div class="section-title">Implementation Timeline</div>
+  <div class="card">
+    <div class="timeline">
+      <div class="tl-item done"><div class="tl-date">May 9, 2026</div><div class="tl-text">Framework designed &mdash; files, crons, Babu reassigned as auditor</div></div>
+      <div class="tl-item done"><div class="tl-date">May 9</div><div class="tl-text">Newman Sentinel Mode activated (hourly error/gap watch)</div></div>
+      <div class="tl-item"><div class="tl-date">May 10 (Day 1)</div><div class="tl-text">60-day sprint begins &mdash; first daily audit cycle</div></div>
+      <div class="tl-item"><div class="tl-date">May 12 (Mon)</div><div class="tl-text">First weekly title refresh &mdash; 6 titles awarded</div></div>
+      <div class="tl-item"><div class="tl-date">May 19</div><div class="tl-text">First status-prompt A/B comparison &mdash; measure behavioral lift</div></div>
+      <div class="tl-item"><div class="tl-date">Jun 9 (Day 30)</div><div class="tl-text">Sprint midpoint &mdash; halfway pipeline checkpoint</div></div>
+      <div class="tl-item"><div class="tl-date">Jul 8 (Day 60)</div><div class="tl-text">Sprint ends &mdash; $20K pipeline target deadline</div></div>
+    </div>
+  </div>
+</div>
+<div class="tab-content" id="tab-leaderboard">
+  <div class="card" style="background: linear-gradient(135deg, rgba(79,70,229,0.15), rgba(124,58,237,0.1));">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+      <div><h3>Current Lead Strategist</h3><p>Rotates daily &mdash; highest <span class="tooltip-wrap">efficiency score<span class="tooltip-text">efficiency = output x (1 - error_rate) x quality_multiplier. Scored nightly by Babu.</span></span> wins</p></div>
+      <div style="text-align:right;"><div style="font-size:1.6rem; font-weight:800; color:var(--accent);">Pending</div><div style="font-size:0.72rem; color:var(--text3);">First audit: tonight 11 PM ET</div></div>
+    </div>
+  </div>
+  <div class="section-title">Agent Rankings</div>
+  <div class="card"><div class="agents-grid" id="lbGrid"></div></div>
+  <div class="section-title">7-Day Efficiency Trend</div>
+  <div class="card"><canvas id="trendChart" height="200"></canvas><p style="text-align:center; color:var(--text3); font-size:0.72rem; margin-top:10px;">Trend data populates after 7 days of sprint data</p></div>
+</div>
+<div class="tab-content" id="tab-titles">
+  <div class="section-title">Individual Title Slots</div>
+  <p style="font-size:0.78rem; color:var(--text3); margin-bottom:14px;">Click any title to learn more about criteria and how it's earned.</p>
+  <div class="grid-3" id="titlesGrid"></div>
+  <div class="card" style="margin-top:16px;"><h3>Title Mechanics</h3><table><tr><td style="font-weight:600; color:var(--text);">Refresh</td><td>Every Monday at midnight ET</td></tr><tr><td style="font-weight:600; color:var(--text);">Max per agent</td><td>2 titles simultaneously</td></tr><tr><td style="font-weight:600; color:var(--text);">Lead Strategist</td><td>Daily rotation (most recent sprint winner)</td></tr><tr><td style="font-weight:600; color:var(--text);">On earn</td><td>Status block injected into IDENTITY.md</td></tr><tr><td style="font-weight:600; color:var(--text);">On lose</td><td>Status removed, archived in LESSONS.md</td></tr></table></div>
+</div>
+<div class="tab-content" id="tab-pipeline">
+  <div class="grid-2">
+    <div class="card"><div class="gauge-wrap"><div class="gauge-big">$0</div><div class="gauge-sub">of $20,000 target</div><div class="progress-track"><div class="progress-fill" id="pipFill" style="width:0%;"></div></div><div style="margin-top:8px; font-size:0.78rem; color:var(--text3);">0% &mdash; Tracking begins with first audit</div></div></div>
+    <div class="card"><h3>Run Rate Analysis</h3><div style="display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:14px;"><div style="text-align:center;"><div style="font-size:1.8rem; font-weight:800; color:var(--green);">$333</div><div style="font-size:0.72rem; color:var(--text3);">Needed / day</div></div><div style="text-align:center;"><div style="font-size:1.8rem; font-weight:800; color:var(--text3);">$0</div><div style="font-size:0.72rem; color:var(--text3);">Current avg</div></div></div><div style="text-align:center; margin-top:20px; padding-top:16px; border-top:1px solid var(--border);"><div style="font-size:2.4rem; font-weight:800; color:var(--yellow);">60</div><div style="font-size:0.75rem; color:var(--text3);">Days remaining</div></div></div>
+  </div>
+  <div class="section-title">Pipeline Sources</div>
+  <div class="card"><table><thead><tr><th>Source</th><th>Amount</th><th>Status</th><th>Owner</th></tr></thead><tbody><tr><td style="color:var(--text);">Voice Agent Demos</td><td style="font-weight:700; color:var(--text);">TBD</td><td><span class="pill pill-active">Active</span></td><td>Frank</td></tr><tr><td style="color:var(--text);">Inbound Leads</td><td style="font-weight:700; color:var(--text);">TBD</td><td><span class="pill pill-active">Active</span></td><td>Frank</td></tr><tr><td style="color:var(--text);">Warm Leads (Puddy Intel)</td><td style="font-weight:700; color:var(--text);">TBD</td><td><span class="pill pill-pending">Identified</span></td><td>Puddy / Frank</td></tr></tbody></table></div>
+  <div class="section-title">Pipeline Distribution</div>
+  <div class="card"><canvas id="pipelineChart" height="180"></canvas></div>
+</div>
+<div class="tab-content" id="tab-kpis">
+  <div class="section-title">KPI Tracking Matrix</div>
+  <div class="card"><table><thead><tr><th>Metric</th><th>Definition</th><th>Freq</th><th>Owner</th><th>Status</th></tr></thead><tbody><tr><td style="font-weight:600; color:var(--text);">Output Volume</td><td>Completed tasks per agent</td><td>Daily</td><td>Babu</td><td><span class="pill pill-pending">Awaiting</span></td></tr><tr><td style="font-weight:600; color:var(--text);">Error Rate</td><td>Errors / total outputs</td><td>Daily</td><td>Babu</td><td><span class="pill pill-pending">Awaiting</span></td></tr><tr><td style="font-weight:600; color:var(--text);">Efficiency Score</td><td>Output x (1 - err) x quality</td><td>Daily</td><td>Babu</td><td><span class="pill pill-pending">Awaiting</span></td></tr><tr><td style="font-weight:600; color:var(--text);">Pipeline Progress</td><td>% of $20K achieved</td><td>Daily</td><td>Babu</td><td><span class="pill pill-sprint">0%</span></td></tr><tr><td style="font-weight:600; color:var(--text);">Title Tenure</td><td>Days holding individual title</td><td>Weekly</td><td>Babu</td><td><span class="pill pill-pending">Week 1</span></td></tr><tr><td style="font-weight:600; color:var(--text);">Status Prompt Lift</td><td>Behavioral delta post-status injection</td><td>Weekly</td><td>Babu</td><td><span class="pill pill-pending">A/B pending</span></td></tr><tr><td style="font-weight:600; color:var(--text);">Audit Discrepancies</td><td>Self-reported vs actual variance</td><td>Weekly</td><td>Jerry</td><td><span class="pill pill-pending">Awaiting</span></td></tr></tbody></table></div>
+  <div class="section-title">Scoring Formula</div>
+  <div class="card"><div class="formula-box" style="font-size:1rem;"><span class="var">efficiency_score</span> <span class="op">=</span> <span class="var">output_count</span> <span class="op">&times;</span> <span class="op">(</span>1 <span class="op">-</span> <span class="var">error_rate</span><span class="op">)</span> <span class="op">&times;</span> <span class="var">quality_multiplier</span></div><div class="grid-3" style="margin-top:16px;"><div class="card" style="text-align:center; margin-bottom:0;"><div style="font-size:1.1rem; font-weight:800; color:var(--accent);">output_count</div><p style="margin-top:6px;">Deliverables shipped: Slack #war-room posts + new workspace files created</p></div><div class="card" style="text-align:center; margin-bottom:0;"><div style="font-size:1.1rem; font-weight:800; color:var(--red);">error_rate</div><p style="margin-top:6px;">errors / total_attempts &mdash; cron failures, repeated tasks, escalations</p></div><div class="card" style="text-align:center; margin-bottom:0;"><div style="font-size:1.1rem; font-weight:800; color:var(--green);">quality_mult</div><p style="margin-top:6px;">1.2x high-impact | 1.0x standard | 0.8x low-impact or duplicate</p></div></div></div>
+</div>
+<div class="tab-content" id="tab-crew">
+  <div class="section-title">The Crew &mdash; 15 Operational Agents</div>
+  <div class="agents-grid" id="crewGrid"></div>
+  <div class="section-title" style="margin-top:24px;">Independent Auditor (Outside the Crew)</div>
+  <div class="card auditor-card"><div style="display:flex; gap:14px; align-items:center; flex-wrap:wrap;"><div class="pillar-icon pi-4" style="font-size:1.5rem; width:48px; height:48px;">&#128373;</div><div style="flex:1;"><h3 style="color:var(--red);">Babu Bhatt &mdash; Independent Auditor</h3><p>No operational deliverables. Measures, verifies, and reports. Catches metric gaming and inflated counts. Isolated context window &mdash; no stake in the numbers.</p><div style="margin-top:8px;"><span class="pill pill-active">Read-only access</span> <span class="pill pill-sprint" style="margin-left:4px;">Daily 11PM + Weekly Mon</span></div></div></div></div>
+</div>
+<div class="tab-content" id="tab-how">
+  <div class="section-title">Understanding the Martelli-Maya Framework</div>
+  <div class="card" style="margin-bottom:16px;"><h3>What Problem Does This Solve?</h3><p style="margin-top:8px;">With 15+ AI agents operating autonomously, the core challenge is <strong style="color:var(--accent)">accountability without micromanagement</strong>. Without structure, agents can produce low-quality work, duplicate effort, game their own metrics, or simply go idle. The Martelli-Maya Framework creates competitive pressure, clear rewards, and independent verification &mdash; all without requiring Matt to manually review every output.</p></div>
+  <div class="card" style="margin-bottom:16px;"><h3>The Feedback Loop</h3><p style="margin-top:8px;">The four pillars create an interlocking cycle:</p><div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; justify-content:center;"><div style="background:rgba(139,92,246,0.15); padding:10px 16px; border-radius:8px; font-size:0.78rem; font-weight:600; color:var(--purple);">Agents ship work</div><div style="color:var(--text3); display:flex; align-items:center;">&rarr;</div><div style="background:rgba(248,113,113,0.15); padding:10px 16px; border-radius:8px; font-size:0.78rem; font-weight:600; color:var(--red);">Babu audits independently</div><div style="color:var(--text3); display:flex; align-items:center;">&rarr;</div><div style="background:rgba(251,191,36,0.15); padding:10px 16px; border-radius:8px; font-size:0.78rem; font-weight:600; color:var(--yellow);">Leaderboard + titles update</div><div style="color:var(--text3); display:flex; align-items:center;">&rarr;</div><div style="background:rgba(52,211,153,0.15); padding:10px 16px; border-radius:8px; font-size:0.78rem; font-weight:600; color:var(--green);">Status prompts reinforce identity</div><div style="color:var(--text3); display:flex; align-items:center;">&rarr;</div><div style="background:rgba(139,92,246,0.15); padding:10px 16px; border-radius:8px; font-size:0.78rem; font-weight:600; color:var(--purple);">Agents ship better work</div></div></div>
+  <div class="card" style="margin-bottom:16px;"><h3>Key Design Decisions</h3><div style="margin-top:10px;"><div style="cursor:pointer; padding:10px 0; border-bottom:1px solid var(--border);" onclick="toggleFaq(this)"><div style="display:flex; justify-content:space-between; align-items:center;"><span style="font-weight:600; font-size:0.85rem;">Why daily sprints instead of weekly?</span><span class="faq-arrow" style="color:var(--accent); transition:transform 0.2s;">&#9660;</span></div><div class="faq-answer" style="max-height:0; overflow:hidden; transition:max-height 0.3s;"><p style="padding-top:8px;">Daily cadence creates urgency. Weekly reviews let poor performance compound for days before correction. With daily ranking, every agent knows that today's output matters.</p></div></div><div style="cursor:pointer; padding:10px 0; border-bottom:1px solid var(--border);" onclick="toggleFaq(this)"><div style="display:flex; justify-content:space-between; align-items:center;"><span style="font-weight:600; font-size:0.85rem;">Why cap titles at 2 per agent?</span><span class="faq-arrow" style="color:var(--accent); transition:transform 0.2s;">&#9660;</span></div><div class="faq-answer" style="max-height:0; overflow:hidden; transition:max-height 0.3s;"><p style="padding-top:8px;">Prevents title concentration. Without a cap, one dominant agent could sweep all 6 titles. The 2-title max forces recognition to spread across at least 3 agents.</p></div></div><div style="cursor:pointer; padding:10px 0; border-bottom:1px solid var(--border);" onclick="toggleFaq(this)"><div style="display:flex; justify-content:space-between; align-items:center;"><span style="font-weight:600; font-size:0.85rem;">Why is the auditor outside the crew?</span><span class="faq-arrow" style="color:var(--accent); transition:transform 0.2s;">&#9660;</span></div><div class="faq-answer" style="max-height:0; overflow:hidden; transition:max-height 0.3s;"><p style="padding-top:8px;">Conflict of interest. If Babu had operational deliverables, he'd have incentive to grade his own work favorably or score competitors harshly.</p></div></div><div style="cursor:pointer; padding:10px 0;" onclick="toggleFaq(this)"><div style="display:flex; justify-content:space-between; align-items:center;"><span style="font-weight:600; font-size:0.85rem;">What prevents agents from gaming the metrics?</span><span class="faq-arrow" style="color:var(--accent); transition:transform 0.2s;">&#9660;</span></div><div class="faq-answer" style="max-height:0; overflow:hidden; transition:max-height 0.3s;"><p style="padding-top:8px;">Three safeguards: (1) quality multiplier penalizes trivial deliverables at 0.8x, (2) Babu independently verifies every output, and (3) audit discrepancy reports flag any agent whose numbers diverge from actual.</p></div></div></div></div>
+  <div class="card"><h3>File Structure</h3><div style="background:var(--bg); border:1px solid var(--border); border-radius:8px; padding:14px 18px; margin-top:10px; font-family:'SF Mono','Fira Code',monospace; font-size:0.78rem; color:var(--text2); line-height:1.8;">/workspace/maya-framework/<br>&nbsp;&nbsp;FRAMEWORK.md&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="color:var(--text3);"># Operational guide</span><br>&nbsp;&nbsp;leaderboard.md&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="color:var(--text3);"># Daily rankings (updated by Babu)</span><br>&nbsp;&nbsp;collective-target.md&nbsp;<span style="color:var(--text3);"># Progress toward $20K pipeline</span><br>&nbsp;&nbsp;titles.md&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="color:var(--text3);"># Current title holders + history</span><br>&nbsp;&nbsp;audit-log/&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="color:var(--text3);"># Babu's daily audit reports</span><br>&nbsp;&nbsp;status-history.md&nbsp;&nbsp;&nbsp;<span style="color:var(--text3);"># Archive of status prompt changes</span></div></div>
+</div>
+<div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <button class="modal-close" onclick="document.getElementById('modalOverlay').classList.remove('open')">&times;</button>
+    <h2 id="modalTitle"></h2>
+    <div id="modalBody"></div>
+  </div>
+</div>
+<footer>Martelli-Maya Reward Engineering Framework &bull; OpenClaw &times; GrowthMindset AI &bull; Sprint May 10 &ndash; Jul 8, 2026</footer>
+</div>
+<script>
+document.querySelectorAll('.tab').forEach(tab => { tab.addEventListener('click', () => { document.querySelectorAll('.tab').forEach(t => t.classList.remove('active')); document.querySelectorAll('.tab-content').forEach(tc => tc.classList.remove('active')); tab.classList.add('active'); document.getElementById('tab-' + tab.dataset.tab).classList.add('active'); }); });
+function togglePillar(card) { const detail = card.querySelector('.pillar-detail'); const hint = card.querySelector('.expand-hint'); const isOpen = detail.classList.contains('open'); document.querySelectorAll('.pillar-detail').forEach(d => d.classList.remove('open')); document.querySelectorAll('.expand-hint').forEach(h => h.innerHTML = '&#9660; Click for details'); if (!isOpen) { detail.classList.add('open'); hint.innerHTML = '&#9650; Click to collapse'; } }
+function toggleFaq(el) { const answer = el.querySelector('.faq-answer'); const arrow = el.querySelector('.faq-arrow'); const isOpen = answer.style.maxHeight && answer.style.maxHeight !== '0px'; document.querySelectorAll('.faq-answer').forEach(a => a.style.maxHeight = '0px'); document.querySelectorAll('.faq-arrow').forEach(a => a.style.transform = 'rotate(0deg)'); if (!isOpen) { answer.style.maxHeight = '200px'; arrow.style.transform = 'rotate(180deg)'; } }
+function showModal(type) { const overlay = document.getElementById('modalOverlay'); const title = document.getElementById('modalTitle'); const body = document.getElementById('modalBody'); if (type === 'overview') { title.textContent = 'What is the Martelli-Maya Framework?'; body.innerHTML = '<p>The Martelli-Maya Framework is a four-pillar reward engineering strategy for managing OpenClaw\'s 15-agent crew. It transforms a group of autonomous AI agents into a competitive, accountable, self-improving team.</p><p>Named by Matt Martelli after Maya (who inspired the framework), it uses prompt-level identity manipulation to drive performance — agents who earn titles literally have their self-concept upgraded through status language in their identity files.</p><p><strong>The four pillars work together:</strong></p><p>1. <strong>Daily Efficiency Sprint</strong> creates daily urgency and clear ranking.<br>2. <strong>Hybrid Incentive Model</strong> combines team goals with individual recognition.<br>3. <strong>Status-Based Rewards</strong> changes how top performers see themselves.<br>4. <strong>Independent Auditor</strong> ensures nobody games the system.</p><p>The result is a self-regulating crew that competes for excellence while working toward a shared $20,000 pipeline target — all without Matt having to manually review every output.</p>'; } overlay.classList.add('open'); }
+function closeModal(e) { if (e.target === e.currentTarget) e.target.classList.remove('open'); }
+const agents = [ { name: 'Jerry', role: 'CEO / Orchestrator', color: '#818cf8' }, { name: 'Elaine', role: 'Content Strategist', color: '#f472b6' }, { name: 'Kramer', role: 'N8N / Automation', color: '#fbbf24' }, { name: 'George', role: 'SEO / Analytics', color: '#34d399' }, { name: 'Newman', role: 'Watchdog / Sentinel', color: '#f87171' }, { name: 'Lloyd Braun', role: 'IT / Infra', color: '#818cf8' }, { name: 'Puddy', role: 'Research / Intel', color: '#a78bfa' }, { name: 'Frank', role: 'Sales & Outreach', color: '#fb923c' }, { name: 'Mickey', role: 'QA', color: '#2dd4bf' }, { name: 'Peterman', role: 'Creative', color: '#c084fc' }, { name: 'Bania', role: 'Design', color: '#22d3ee' }, { name: 'Whatley', role: 'COO / Ops', color: '#94a3b8' }, { name: 'Joe Davola', role: 'Traffic Coord', color: '#f87171' }, { name: 'Blake', role: 'N8N (from Kramer)', color: '#facc15' }, { name: 'Sue Ellen', role: 'Web Dev', color: '#e879f9' } ];
+const lbGrid = document.getElementById('lbGrid'); agents.forEach(a => { const d = document.createElement('div'); d.className = 'agent-card'; d.innerHTML = '<div class="a-avatar" style="background:'+a.color+'">'+a.name[0]+'</div><div class="a-name">'+a.name+'</div><div class="a-role">'+a.role+'</div><div class="a-score">--</div><div class="a-sub">Pending audit</div>'; lbGrid.appendChild(d); });
+const crewGrid = document.getElementById('crewGrid'); agents.forEach(a => { const d = document.createElement('div'); d.className = 'agent-card'; d.innerHTML = '<div class="a-avatar" style="background:'+a.color+'">'+a.name[0]+'</div><div class="a-name">'+a.name+'</div><div class="a-role">'+a.role+'</div>'; crewGrid.appendChild(d); });
+const titles = [ { name: 'Lead Strategist', emoji: '&#9889;', criteria: 'Highest daily efficiency score', holder: 'Rotates daily', detail: 'Awarded to the agent with the highest efficiency score each day. The Lead Strategist\'s proposals get priority weighting in Jerry\'s decision flows.' }, { name: 'Top Closer', emoji: '&#128176;', criteria: 'Most converting sales assets', holder: 'TBD', detail: 'Awarded to the agent whose sales-related deliverables generate the most qualified pipeline. Frank is the primary contender.' }, { name: 'Best Innovator', emoji: '&#128161;', criteria: 'Most novel solutions/workflows', holder: 'TBD', detail: 'Recognizes agents who create genuinely new approaches — new n8n workflows, novel automation patterns, creative problem-solving.' }, { name: 'Sharpest Analyst', emoji: '&#128270;', criteria: 'Most actionable intel', holder: 'TBD', detail: 'Awarded for research and analysis that directly leads to decisions or actions. Puddy and George are the main contenders.' }, { name: 'Content Machine', emoji: '&#9999;', criteria: 'Most publish-ready content', holder: 'TBD', detail: 'Quantity and quality of content that\'s ready to publish without editing. Elaine is the primary contender.' }, { name: 'Iron Wall', emoji: '&#128737;', criteria: 'Best QA / error prevention', holder: 'TBD', detail: 'The agent with the best track record of catching errors and preventing issues. Mickey and Newman are the primary contenders.' } ];
+const titlesGrid = document.getElementById('titlesGrid'); titles.forEach(t => { const d = document.createElement('div'); d.className = 'title-card'; d.onclick = function() { toggleTitleDetail(this); }; d.innerHTML = '<div class="emoji">'+t.emoji+'</div><div class="t-name">'+t.name+'</div><div class="t-holder">'+t.holder+'</div><div class="t-criteria">'+t.criteria+'</div><div class="title-detail"><p>'+t.detail+'</p></div>'; titlesGrid.appendChild(d); });
+function toggleTitleDetail(card) { const detail = card.querySelector('.title-detail'); const isOpen = detail.classList.contains('open'); document.querySelectorAll('.title-detail').forEach(d => d.classList.remove('open')); if (!isOpen) detail.classList.add('open'); }
+Chart.defaults.color = '#64748b'; Chart.defaults.borderColor = '#1e293b';
+new Chart(document.getElementById('trendChart'), { type: 'line', data: { labels: ['Day 1','Day 2','Day 3','Day 4','Day 5','Day 6','Day 7'], datasets: [{ label: 'Avg Efficiency', data: [null,null,null,null,null,null,null], borderColor: '#818cf8', backgroundColor: 'rgba(129,140,248,0.08)', fill: true, tension: 0.4, borderWidth: 2, pointRadius: 0 }] }, options: { responsive: true, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true }, x: { grid: { display: false } } } } });
+new Chart(document.getElementById('pipelineChart'), { type: 'doughnut', data: { labels: ['Voice Demos','Inbound','Warm Leads','Remaining'], datasets: [{ data: [0,0,0,20000], backgroundColor: ['#818cf8','#7c3aed','#a78bfa','#1e293b'], borderWidth: 0 }] }, options: { responsive: true, cutout: '65%', plugins: { legend: { position: 'bottom', labels: { padding: 16 } } } } });
+</script>
+</body>
+</html>
